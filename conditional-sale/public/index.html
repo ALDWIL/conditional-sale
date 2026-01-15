@@ -1,0 +1,1236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Conditional Real Estate Purchase and Assignment Agreement</title>
+    <!-- Firebase Scripts - MUST come first -->
+
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+    
+    <!-- Other Scripts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://www.paypal.com/sdk/js?client-id=BAAW7MPMirFvpXTrjdNwT180i853APBlLOG7bPjxQLlmYwBCbzwsXYbEdxKiz2PZk3g_3rR8PbRqdPS8eU&components=hosted-buttons&enable-funding=venmo&currency=USD"></script>
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet">
+  
+    <style>
+/* Prevent form access before login */
+#contract-form,
+#notarization-form {
+    display: none; /* Hidden by default */
+}
+
+/* Visual indicator when forms are disabled */
+#contract-form.disabled,
+#notarization-form.disabled {
+    pointer-events: none;
+    opacity: 0.5;
+    user-select: none;
+}
+
+);
+
+
+        /* ================= GLOBAL RESET ================= */
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body {
+            font-family:'Times New Roman', serif;
+            line-height:1.6;
+            padding:20px;
+            max-width:900px;
+            margin:auto;
+            background:#fdf5e6;
+        }
+        .container { background: white; padding: 40px; box-shadow: 0 0 10px rgba(0,0,0,0.1); margin-bottom: 30px; }
+        h1 { text-align: center; font-size: 28px; margin-bottom: 20px; text-transform: uppercase; font-weight: bold; }
+        h2 {font-size: 16px; margin: 20px 0 10px 0; text-transform: uppercase; text-align: center; }
+        h3 {font-size: 14px; margin: 15px 0 10px 0; text-align: center; }
+        .warning-box { border: 3px solid #d32f2f; padding: 20px; margin: 20px 0; background: #ffebee; }
+        .warning-box h2 { color: #d32f2f; margin-top: 0; }
+        input[type="text"], input[type="email"], input[type="tel"], input[type="date"], select, textarea {
+            border: none; border-bottom: 1px solid #000; padding: 5px; font-family: inherit; font-size: 12px; background: transparent; width: 100%; margin: 5px 0;
+        }
+        input[type="checkbox"] { margin-right: 5px; width: 15px; height: 15px; }
+        input[type="password"] {
+            border: none; border-bottom: 1px solid #000; padding: 5px; font-family: inherit; font-size: 12px; background: transparent; width: 100%; margin: 5px 0;
+        }
+        .field-group { margin: 10px 0; }
+        label { font-weight: bold; font-size: 12px; }
+        .checkbox-group { margin: 10px 0; }
+        .signature-section { margin: 30px 0; padding: 20px; border: 1px solid #ccc; }
+        .signature-canvas { border: 1px solid #000; cursor: crosshair; background: white; width: 100%; height: 150px; margin: 10px 0; }
+        .button-group {
+            margin: 20px 0;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .required::after { content: " *"; color: red; }
+        .section { margin: 20px 0; padding: 15px; background: #fafafa; border-left: 4px solid #1976d2; }
+        textarea { min-height: 60px; border: 1px solid #ccc; padding: 10px; }
+        .status-indicator { display: inline-block; padding: 5px 15px; border-radius: 20px; font-size: 12px; font-weight: bold; margin-left: 10px; }
+        .status-pending { background: #fff3cd; color: #856404; }
+        .status-signed { background: #d4edda; color: #155724; }
+        .paywall-note { font-size: 14px; color: #d32f2f; text-align: center; margin: 20px 0; }
+        .payment-status { text-align: center; font-weight: bold; color: #388e3c; margin: 20px 0; font-size: 16px; }
+        .promo-input { width: 100%; padding: 10px; margin: 15px 0; font-size: 16px; border: 1px solid #ccc; border-radius: 4px; }
+        .promo-btn { background: #388e3c; margin-top: 10px; }
+        .promo-message { margin: 15px 0; font-weight: bold; }
+        .promo-success { color: #388e3c; }
+        .promo-error { color: #d32f2f; }
+        #login-section h2 { background: white; color: #000; padding: 15px; margin: 0; text-align: center; border-bottom: 1px solid #ccc; }
+        .login-instruction { font-size: 14px; color: #333; margin-bottom: 15px; font-weight: bold; }
+        .password-container { position: relative; margin-bottom: 15px; }
+        .password-container input {
+  	padding-right: 32px;
+  	max-width: 260px;
+	}
+        .password-toggle { position: absolute; right: 5px; top: 50%; transform: translateY(-50%); cursor: pointer; font-size: 18px; user-select: none; padding: 5px; }
+        /* Print styles */
+        @media print {
+            body { background: white; }
+            .button-group { display: none; }
+            .container { box-shadow: none; margin-bottom: 0; }
+            .no-print { display: none !important; }
+            .page-break { page-break-after: always; }
+        }
+        /* Responsive styles */
+        @media screen and (max-width: 768px) {
+            body { padding: 10px; }
+            .container { padding: 20px; }
+            h1 { font-size: 24px; }
+            h2 { font-size: 14px; }
+            h3 { font-size: 12px; }
+            button { padding: 10px 20px; font-size: 12px; }
+            input, select, textarea { font-size: 14px; }
+            .field-group { margin: 5px 0; }
+            .signature-canvas { height: 100px; }
+            #login-section { width: 100%; margin: 10px 0; }
+            .header-flex { flex-direction: column; }
+            #date-field-group { width: 100%; }
+        }
+        /* ================= BUTTONS ================= */
+        button {
+            padding:5px 8px;
+            font-size:14px;
+            cursor:pointer;
+            border:none;
+            border-radius:4px;
+            font-weight:bold;
+            width:80px;
+            height:80px;
+            white-space:normal;
+            line-height:1.2;
+        }
+        button:hover { opacity: 0.9; }
+        button:disabled { opacity: 0.5; cursor: not-allowed; }
+        .btn-primary { background:#1976d2; color:#fff; }
+        .btn-secondary { background:#757575; color:#fff; }
+        .btn-success { background:#388e3c; color:#fff; }
+        .btn-danger { background:#d32f2f; color:#fff; }
+        .btn-reset { background: #CC6600; color: #fff; }
+        /* ================= PAYPAL SAFETY FIXES ================= */
+        #paypal-modal-container button {
+            width:auto !important;
+            height:auto !important;
+            padding:initial !important;
+            font-size:initial !important;
+            line-height:initial !important;
+        }
+        #paypal-modal-container iframe {
+            width:100% !important;
+            min-width:100% !important;
+        }
+        /* ================= MODAL FIX ================= */
+        .modal {
+            display:none;
+            position:fixed;
+            inset:0;
+            background:rgba(0,0,0,0.5);
+            z-index:1000;
+        }
+        .modal.active { display:block; }
+        .modal-content {
+            background:#fff;
+            margin:5% auto;
+            padding:30px;
+            border-radius:8px;
+            width:90%;
+            max-width:500px;
+            max-height:90vh;
+            overflow-y:auto;
+            text-align:center;
+        }
+        .modal-content h2 { color: #d32f2f; margin-bottom: 20px; }
+        .modal-content.success h2 { color: #388e3c; }
+        .modal-content ul { text-align: left; margin: 20px 0; }
+        /* ================= LOGIN ================= */
+        #login-section {
+            width:350px;
+            border:1px solid #ccc;
+            background:#fff;
+            padding: 0;
+        }
+        #user-controls {
+            width:350px;
+            border:1px solid #ccc;
+            background:#fff;
+            padding: 0;
+            display: none;
+        }
+        .login-content { padding:20px; }
+        .login-buttons {
+            display:flex;
+            gap:5px;
+            justify-content: space-between;
+            margin: 15px 0;
+        }
+        .login-buttons button {
+            flex:1;
+            height:60px;
+            width:auto;
+            font-size: 12px;
+        }
+        footer#login-footer {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background-color: white; /* Or your preferred color */
+            z-index: 1000;
+        }
+#credentials-display {
+    margin-top: 15px;
+    background: #f0f0f0;
+    padding: 15px;
+    border-radius: 8px;
+    border: 2px solid #1976d2;
+}
+.credentials-header {
+    text-align: center;
+    font-size: 14px;
+    color: #1976d2;
+    font-weight: bold;
+    margin-bottom: 10px;
+}
+.credential-item {
+    margin: 10px 0;
+}
+.credential-label {
+    font-size: 12px;
+    color: #666;
+}
+.credential-value {
+    font-size: 16px;
+    color: #333;
+    font-weight: bold;
+    word-break: break-all;
+}
+.credential-code {
+    font-size: 20px;
+    color: #1976d2;
+    font-weight: bold;
+    letter-spacing: 2px;
+    font-family: 'Courier New', monospace;
+}
+        /* ================= PAYPAL CONTAINERS ================= */
+        #paypal-modal-container {
+            width:100%;
+            margin:15px 0;
+        }
+     
+    </style>
+</head>
+<body>
+    <div style="background:yellow;padding:10px;text-align:center">
+        <strong style="color:red">Session expires 2 hours after first login</strong>
+    </div>
+    <div id="access-message" style="display: none; text-align: center; font-size: 18px; color: red; margin-top: 50px;">This page is currently being accessed from another location, please try again later</div>
+   
+ <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap; margin: 20px 0;" class="header-flex">
+        <div style="font-family: 'Times New Roman'; font-weight: bold; font-size: 32px; text-align: left; flex: 1; text-decoration: underline;">
+            CONDITIONAL<br>REAL ESTATE<br>PURCHASE &<br>ASSIGNMENT<br>AGREEMENT
+        </div>
+<div id="login-section">
+    <h2>LOGIN</h2>
+    <div class="login-content">
+        <div class="login-instruction">Create Session Login:</div>
+        <label>Username:</label><input type="text" id="login-username">
+        <label>Password or Login Code:</label>
+        <div class="password-container">
+            <input type="password" id="login-passcode">
+            <span class="password-toggle" onclick="togglePassword()">👁</span>
+        </div>
+        <div class="login-buttons">
+            <button
+  type="button"
+  class="btn-primary"
+  id="login-btn">
+  Login
+</button>
+        </div>
+    </div>
+</div>
+
+<div id="user-controls">
+    <h2>Session Active</h2>
+    <div class="login-content">
+        <div id="session-timer-container" style="margin-bottom: 15px; text-align: center;">
+            <div style="font-size: 12px; color: #666; margin-bottom: 5px;">Session Time Remaining:</div>
+            <div id="timer-display-inline" style="font-size: 24px; font-weight: bold; color: #d32f2f; font-family: 'Courier New', monospace;">02:00:00</div>
+        </div>
+        
+        <div class="login-buttons">
+            <button class="btn-primary" onclick="copyAndEmailCredentials()" id="copyInviteBtn" style="width: 100%; height: 60px;">Email Credentials</button>
+        </div>
+
+        <div id="credentials-display" style="display: none; margin-top: 15px; background: #f0f0f0; padding: 15px; border-radius: 8px; border: 2px solid #1976d2;">
+            <div class="credentials-header" style="text-align: center; font-weight: bold; color: #1976d2;">SESSION CREDENTIALS</div>
+            <div class="credential-item">
+                <span class="credential-label">Username: </span>
+                <span id="username-display" class="credential-value" style="font-weight: bold;"></span>
+            </div>
+            <div class="credential-item">
+                <span class="credential-label">Password/Code: </span>
+                <span id="code-display" class="credential-code" style="font-weight: bold; color: #1976d2;"></span>
+            </div>
+            <div id="email-status" style="margin-top: 10px; font-size: 12px; text-align: center; color: #d32f2f;"></div>
+        </div>
+
+        <div class="login-buttons" style="margin-top: 10px;">
+            <button class="btn-danger" onclick="endSession()" id="endSessionBtn" style="width: 100%; height: 40px;">End Session</button>
+        </div>
+    </div>
+</div>
+
+    </div> <!-- End of header-flex div -->
+   
+    <div id="login-message" style="display: block; text-align: center; color: #d32f2f; font-size: 18px; margin: 30px 0; font-weight: bold; max-width: 600px; padding: 20px; background: #ffebee; border: 2px solid #d32f2f; border-radius: 8px;">
+    <p style="margin: 0 0 10px 0; font-size: 24px;">🔒 Login Required</p>
+    <p style="margin: 0; font-size: 16px; font-weight: normal; line-height: 1.6;">
+        You must login to access and complete the forms.<br>
+        Please enter your username and password in the login panel above.
+    </p>
+</div>
+   
+    <div id="payment-status" class="payment-status" style="display:none;">
+        Access Unlocked – All Save & Email Functions Available
+    </div>
+   
+    <div class="container" id="contract-form">
+        <div class="field-group" id="date-field-group">
+            <label class="required">Date:</label>
+            <input type="date" id="contract-date" required>
+        </div>
+        <div class="field-group">
+            <label class="required">Property Address:</label>
+            <input type="text" id="property-address" required>
+        </div>
+        <div class="field-group">
+            <label class="required">Legal Description:</label>
+            <textarea id="legal-description" required></textarea>
+        </div>
+        <div class="warning-box">
+            <h2>IMPORTANT DISCLOSURE - ASSIGNMENT CONTRACT</h2>
+            <p><strong>THIS IS AN ASSIGNMENT CONTRACT.</strong> <p>By signing, Seller acknowledges the Conditional Buyer intends to assign to an end buyer.  The Conditional Buyer may profit from this assignment without performing improvements.</p>
+            <div class="field-group"><label class="required">SELLER INITIALS:</label><input type="text" id="seller-initials" maxlength="5" required> </div>
+        </div>
+        <h2>PARTIES</h2>
+        <div class="section">
+            <h3>SELLER:</h3>
+            <div class="field-group"><label class="required">Name:</label><input type="text" id="seller-name" required></div>
+            <div class="field-group"><label class="required">Address:</label><input type="text" id="seller-address" required></div>
+            <div class="field-group"><label>Tax ID/SSN:</label><input type="text" id="seller-tax-id"></div>
+            <div class="field-group"><label class="required">Email:</label><input type="email" id="seller-email" required></div>
+            <div class="field-group"><label class="required">Phone:</label><input type="tel" id="seller-phone" required></div>
+        </div>
+        <div class="section">
+            <h3>CONDITIONAL BUYER/ASSIGNOR:</h3>
+            <div class="field-group"><label>Name:</label><input type="text" id="buyer-name"></div>
+            <div class="field-group"><label class="required">Address:</label><input type="text" id="buyer-address" required></div>
+            <div class="field-group"><label>Tax Resident:</label><input type="text" id="buyer-tax-resident"></div>
+            <div class="field-group"><label>Tax ID/SSN:</label><input type="text" id="buyer-tax-id"></div>
+            <div class="field-group"><label class="required">Email:</label><input type="email" id="buyer-email" required></div>
+            <div class="field-group"><label class="required">Phone:</label><input type="tel" id="buyer-phone" required></div>
+        </div>
+        <h2>1. PROPERTY DESCRIPTION & PRICE</h2>
+        <div class="section">
+            <div class="field-group"><label class="required">Initial Offer Amount (USD):</label><input type="text" id="offer-amount" placeholder="$" required> </div>
+            <div class="field-group">
+                <label>Property Type:</label>
+                <div class="checkbox-group">
+                    <input type="radio" id="prop-type-sfh" name="property-type" value="Single-Family Residence"><label for="prop-type-sfh">Single-Family Residence</label>
+                    <input type="radio" id="prop-type-mfh" name="property-type" value="Multi-Family Residence"><label for="prop-type-mfh">Multi-Family Residence</label>
+                    <input type="radio" id="prop-type-other" name="property-type" value="Other"><label for="prop-type-other">Other:</label>
+                    <input type="text" id="prop-type-other-text" placeholder="Specify if 'Other'">
+                </div>
+            </div>
+            <h3>2. PURCHASE PRICE AND PAYMENT TERMS</h3>
+            <p>Payment shall be cash only, made upon transfer after assignment to an End Buyer. No earnest money deposit is required from the Conditional Buyer.</p>
+        </div>
+        <h2>3. ASSIGNMENT RIGHTS & TIMELINE</h2>
+        <div class="section">
+            <p>The Agreement is expressly assignable to any third party ("End Buyer") without further consent from Seller.</p>
+            <div class="field-group"><label class="required">Assignment Period (days):</label>
+                <select id="assignment-days" required>
+                    <option value="">Select</option>
+                </select>
+                <p style="font-size: 10px; margin-top: 5px;">Conditional Buyer has this period to secure an End Buyer.</p>
+            </div>
+            <div class="field-group"><label class="required">Funding Period (days):</label>
+                <select id="funding-days" required>
+                    <option value="">Select</option>
+                </select>
+                <p style="font-size: 10px; margin-top: 5px;">End Buyer has this period from assignment to complete due diligence and deliver funds.</p>
+            </div>
+            <h3>3.9 Licensing Status Representation</h3>
+            <p>Conditional Buyer's Status:</p>
+            <div class="checkbox-group">
+                <input type="radio" id="buyer-licensed" name="buyer-license-status" value="Licensed" required><label for="buyer-licensed">I am a licensed real estate professional</label><br>
+                <input type="radio" id="buyer-not-licensed" name="buyer-license-status" value="Not Licensed" required><label for="buyer-not-licensed">I am not engaged in activities requiring a real estate license</label>
+            </div>
+            <div class="field-group"><label>License # (if licensed): </label><input type="text" id="buyer-license-num"></div>
+            <div class="field-group"><label>License State (if licensed): </label><input type="text" id="buyer-license-state"></div>
+        </div>
+        <h2>4. RESCISSION & 5. TRANSFER OF RIGHTS</h2>
+        <div class="section">
+            <p><strong>Conditional Buyer/Assignor Rights:</strong> Conditional Buyer can rescind without penalty if an End Buyer is not secured within the Assignment Period or if the End Buyer fails to fund. Conditional Buyer is released from all obligations upon valid assignment and is **NOT** obligated to close on the Property themselves.</p>
+            <p><strong>Seller Rights:</strong> Seller may rescind at any time before assignment is completed.</p>
+        </div>
+        <h2>6. SELLER DISCLOSURES & RESPONSIBILITIES</h2>
+        <div class="section">
+            <h3>6.1 Seller's Legal Review Responsibility</h3>
+            <p>Seller acknowledges they are solely responsible for obtaining independent legal review.</p>
+            <div class="checkbox-group">
+                <input type="radio" id="legal-consulted" name="legal-review" value="Consulted" required><label for="legal-consulted">Consulted with an attorney</label><br>
+                <input type="radio" id="legal-declined" name="legal-review" value="Declined" required><label for="legal-declined">Declined to consult with an attorney</label>
+            </div>
+            <h3>6.2 State Law Compliance</h3>
+            <p>Seller is responsible for ensuring compliance with all state laws governing property assignment transfers, including all necessary state-specific disclosures.</p>
+        </div>
+        <h2>7. PROPERTY CONDITION</h2>
+        <div class="section">
+            <p>The Property is sold **"AS-IS"** in its present condition with no warranties by Seller, except as required by law.</p>
+            <div class="field-group"><label class="required">Inspection Notice (hours):</label>
+                <select id="inspection-hours" required>
+                    <option value="">Select</option>
+                </select>
+                <p style="font-size: 10px; margin-top: 5px;">Seller shall provide access with at least this much notice for inspections.</p>
+            </div>
+        </div>
+        <h2>8. TITLE & CLOSING</h2>
+        <div class="section">
+            <div class="field-group"><label class="required">Deed Type:</label><input type="text" id="deed-type" placeholder="e.g., Warranty Deed/Quitclaim Deed" required></div>
+            <div class="field-group"><label class="required">Title Commitment (days):</label>
+                <select id="title-days" required>
+                    <option value="">Select</option>
+                </select>
+                <p style="font-size: 10px; margin-top: 5px;">A title commitment shall be obtained within this many days of contract execution.</p>
+            </div>
+            <div class="field-group"><label class="required">Closing Timeline (weeks):</label>
+                <select id="closing-weeks" required>
+                    <option value="">Select</option>
+                </select>
+                <p style="font-size: 10px; margin-top: 5px;">Closing shall occur within this timeline from the date End Buyer satisfies all contingencies and provides proof of funds.</p>
+            </div>
+        </div>
+        <h2>9. MANDATORY DISCLOSURES</h2>
+        <div class="section">
+            <div class="checkbox-group">
+                <input type="checkbox" id="disclosure-provided"><label for="disclosure-provided">Seller to provide Property Condition Disclosure Statement</label><br>
+                <input type="checkbox" id="lead-paint-provided"><label for="lead-paint-provided">Lead-Based Paint Disclosure (if Property built pre-1978)</label>
+            </div>
+        </div>
+        <h2>16. POSSESSION & 17. ITEMS INCLUDED</h2>
+        <div class="section">
+            <p>Possession shall be delivered to End Buyer at closing, or:</p>
+            <div class="field-group"><label>Days After Closing (Optional):</label><input type="text" id="possession-days" placeholder="0 or Specify Days"></div>
+            <p>Property is delivered "as-is" with all fixtures and items currently attached or contained within, UNLESS specifically excluded below.</p>
+            <div class="field-group"><label>Excluded Items (List All):</label><textarea id="excluded-items" placeholder="e.g., Seller's personal refrigerator, specific chandelier, etc."></textarea></div>
+        </div>
+        <h2>18. GENERAL PROVISIONS</h2>
+        <div class="section">
+            <div class="field-group"><label class="required">Governing County (Venue):</label><input type="text" id="venue-county" required> </div>
+            <div class="field-group"><label class="required">Governing State:</label><input type="text" id="venue-state" required> </div>
+            <h3>18.5 Notices</h3>
+            <div class="field-group"><label class="required">Seller Email for Notices:</label><input type="email" id="notices-seller-email" required></div>
+            <div class="field-group"><label class="required">Buyer Email for Notices:</label><input type="email" id="notices-buyer-email" required></div>
+            <h3>18.8 Attorney's Fees</h3>
+            <p>In any legal action arising from this Agreement, the prevailing party shall be entitled to reasonable attorney's fees and costs.</p>
+        </div>
+        <h2>SIGNATURES</h2>
+        <div class="signature-section">
+            <h3>SELLER:</h3>
+            <div class="field-group"><label class="required">Printed Name:</label><input type="text" id="seller-signature-name" required> </div>
+            <div class="field-group"><label class="required">Date:</label><input type="date" id="seller-signature-date" required> </div>
+            <div class="field-group"><label>Signature Mode:</label>
+                <input type="radio" name="sig-mode-seller" id="draw-seller" checked><label for="draw-seller">Draw</label>
+                <input type="radio" name="sig-mode-seller" id="type-seller"><label for="type-seller">Type</label>
+            </div>
+            <div id="type-input-seller" style="display:none;"><input type="text" id="type-name-seller" placeholder="Type name here">
+                <button onclick="applyTypedSignature('seller')">Apply</button>
+            </div>
+            <canvas id="seller-signature-canvas" class="signature-canvas"></canvas>
+            <button type="button" class="btn-secondary" onclick="clearSignature('seller')">Clear</button>
+            <div class="status-indicator status-pending" id="seller-status">Awaiting Seller</div>
+        </div>
+        <div class="signature-section">
+            <h3>CONDITIONAL BUYER/ASSIGNOR:</h3>
+            <div class="field-group"><label class="required">Printed Name:</label><input type="text" id="buyer-signature-name" required></div>
+            <div class="field-group"><label class="required">Date:</label><input type="date" id="buyer-signature-date" required> </div>
+            <div class="field-group"><label>Signature Mode:</label>
+                <input type="radio" name="sig-mode-buyer" id="draw-buyer" checked><label for="draw-buyer">Draw</label>
+                <input type="radio" name="sig-mode-buyer" id="type-buyer"><label for="type-buyer">Type</label>
+            </div>
+            <div id="type-input-buyer" style="display:none;"><input type="text" id="type-name-buyer" placeholder="Type name here">
+                <button onclick="applyTypedSignature('buyer')">Apply</button>
+            </div>
+            <canvas id="buyer-signature-canvas" class="signature-canvas"></canvas>
+            <button type="button" class="btn-secondary" onclick="clearSignature('buyer')">Clear</button>
+            <div class="status-indicator status-pending" id="buyer-status">Awaiting Buyer</div>
+        </div>
+        <p class="paywall-note"><strong>Note:</strong> A one-time payment of $2.50 or a valid payment code unlocks saving and emailing for <strong>both</strong> forms.</p>
+        <div class="button-group">
+            <button type="button" class="btn-success action-btn" onclick="handleAction('contract', 'save')" id="saveContractBtn">Save Form</button>
+            <button type="button" class="btn-primary action-btn" onclick="handleAction('contract', 'save_email')" id="saveEmailContractBtn">Save & Email Form</button>
+            <button type="button" class="btn-reset" onclick="resetSection('contract')">Reset</button>
+        </div>
+    </div>
+    <div class="container" id="notarization-form">
+        <h1>NOTARIZATION ACKNOWLEDGMENT</h1>
+        <h2 style="text-align: center;">For Conditional Real Estate Purchase and Assignment Agreement</h2>
+        <h3 style="text-align: center;"><i>(complete by request of parties or when required by state law)</i></h3>
+        <div class="field-group"><label class="required">Property Address:</label><input type="text" id="notary-property-address" required></div>
+        <div class="field-group"><label class="required">Agreement Date:</label><input type="date" id="notary-agreement-date" required></div>
+        <h2>NOTARIZATION (Optional)</h2>
+        <div class="section">
+            <p>This section is for use only if required by state law or requested by parties.</p>
+        </div>
+        <div class="field-group"><label class="required">State:</label><input type="text" id="notary-state" required></div>
+        <div class="field-group"><label class="required">County:</label><input type="text" id="notary-county" required></div>
+        <p style="margin: 10px 0;">On this
+            <select id="notary-day" required style="width: 50px;">
+                <option value="">Select</option>
+            </select>
+            day of
+            <select id="notary-month" required style="width: 100px;">
+                <option value="">Select</option>
+                <option value="January">January</option>
+                <option value="February">February</option>
+                <option value="March">March</option>
+                <option value="April">April</option>
+                <option value="May">May</option>
+                <option value="June">June</option>
+                <option value="July">July</option>
+                <option value="August">August</option>
+                <option value="September">September</option>
+                <option value="October">October</option>
+                <option value="November">November</option>
+                <option value="December">December</option>
+            </select>,
+            <select id="notary-year" required style="width: 80px;"></select>, before me, the undersigned notary public, personally appeared:
+        </p>
+        <div class="field-group"><label class="required">Seller Name:</label><input type="text" id="notary-seller-name" required></div>
+        <p>... and <input type="text" id="notary-buyer-name" required style="border: none; border-bottom: 1px solid #000; padding: 5px; font-family: inherit; font-size: 12px; background: transparent; width: 200px; display: inline-block;"> (Conditional Buyer/Assignor), known to me to be the persons whose names are subscribed to the foregoing agreement, and acknowledged that they executed the same voluntarily.</p>
+        <div class="signature-section">
+            <h3>NOTARY PUBLIC:</h3>
+            <div class="field-group"><label class="required">Printed Name:</label><input type="text" id="notary-name" required></div>
+            <div class="field-group"><label class="required">Commission Expires:</label><input type="date" id="notary-expires" required> </div>
+            <div class="field-group"><label>Signature Mode:</label>
+                <input type="radio" name="sig-mode-notary" id="draw-notary" checked><label for="draw-notary">Draw</label>
+                <input type="radio" name="sig-mode-notary" id="type-notary"><label for="type-notary">Type</label>
+            </div>
+            <div id="type-input-notary" style="display:none;"><input type="text" id="type-name-notary" placeholder="Type name here">
+                <button onclick="applyTypedSignature('notary')">Apply</button>
+            </div>
+            <canvas id="notary-signature-canvas" class="signature-canvas"></canvas>
+            <button type="button" class="btn-secondary" onclick="clearSignature('notary')">Clear</button>
+            <p style="margin-top: 10px;"><strong>[NOTARY SEAL]</strong></p>
+        </div>
+        <div class="field-group"><label>Prepared By:</label><input type="text" id="prepared-by"></div>
+        <div class="field-group"><label>Date Prepared:</label><input type="date" id="date-prepared"></div>
+        <p class="paywall-note"><strong>Note:</strong> A one-time payment of $2.50 or a valid payment code unlocks saving and emailing for <strong>both</strong> forms.</p>
+        <div class="button-group">
+            <button type="button" class="btn-success action-btn" onclick="handleAction('notary', 'save')" id="saveNotaryBtn">Save Form</button>
+            <button type="button" class="btn-primary action-btn" onclick="handleAction('notary', 'save_email')" id="saveEmailNotaryBtn">Save & Email Form</button>
+            <button type="button" class="btn-reset" onclick="resetSection('notary')">Reset</button>
+        </div>
+    </div>
+    <!-- MODALS -->
+    <div id="paywall-modal" class="modal">
+        <div class="modal-content">
+            <h2>Unlock Full Access</h2>
+            <p>A single payment of $2.50 <strong>or</strong> a valid payment code unlocks <strong>Save to Device</strong> and <strong>Email Form</strong> for <strong>both</strong> forms, and enables form entry.</p>
+            <div style="margin: 20px 0;">
+                <label style="display: block; margin-bottom: 8px; font-weight: bold;">Enter Payment Code:</label>
+                <input type="text" id="promo-code-input" class="promo-input" placeholder="e.g. Ab1@cD#e" autocomplete="off">
+                <button type="button" class="btn-success promo-btn" onclick="applyPromoCode()">Apply Code</button>
+                <div id="promo-message" class="promo-message"></div>
+            </div>
+            <p><strong>OR</strong> pay with PayPal:</p>
+            <div id="paypal-modal-container"></div>
+            <button class="btn-secondary" onclick="closePaywallModal()">Cancel</button>
+        </div>
+    </div>
+    <div id="errorModal" class="modal">
+        <div class="modal-content">
+            <h2>Missing Form Information</h2>
+            <p>Please complete all required fields in this section:</p>
+            <ul id="errorList"></ul>
+            <button class="btn-primary" onclick="closeModal()">OK</button>
+        </div>
+    </div>
+    <div id="successModal" class="modal">
+        <div class="modal-content success">
+            <h2>Saved to Device</h2>
+            <p id="successMessage"></p>
+            <button class="btn-success" onclick="closeSuccessModal()">OK</button>
+        </div>
+    </div>
+<script>
+'use strict';
+
+/* ============================================================
+   FIREBASE INITIALIZATION & ENHANCED SESSION LOGIC
+   ============================================================ */
+const firebaseConfig = {
+    apiKey: "AIzaSyD0Ydmt6HZPBd3QtHXkxMQxWF3hGdTeN4s",
+    authDomain: "realestatecontracts-1142d.firebaseapp.com",
+    databaseURL: "https://realestatecontracts-default-rtdb.firebaseio.com",
+    projectId: "realestatecontracts-1142d",
+    storageBucket: "realestatecontracts-1142d.firebasestorage.app",
+    messagingSenderId: "156735515832",
+    appId: "1:156735515832:web:ccc3fd93cec0024d62184d"
+};
+
+if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+const database = firebase.database();
+
+// Generate Random 6-Digit Credentials
+const gen6 = () => Math.floor(100000 + Math.random() * 900000).toString();
+
+async function handleLogin() {
+    const userIn = document.getElementById('login-username').value.trim();
+    const passIn = document.getElementById('login-passcode').value.trim();
+    const loginBtn = document.getElementById('login-btn');
+
+    if (!userIn || !passIn) {
+        alert('Credentials required.');
+        return;
+    }
+
+    loginBtn.disabled = true;
+    loginBtn.innerText = 'Verifying...';
+
+    try {
+        // 1. Check if user is trying to join an existing session via shared creds
+        const sharedSnapshot = await database.ref('shared_creds').once('value');
+        let sessionOwner = null;
+
+        sharedSnapshot.forEach(child => {
+            const data = child.val();
+            if (data.sharedUser === userIn && data.sharedPass === passIn) {
+                sessionOwner = child.key;
+            }
+        });
+
+        // 2. If not shared creds, check if they are the owner
+        const targetUser = sessionOwner || userIn;
+        const sessionRef = database.ref(`sessions/${targetUser}`);
+        const snapshot = await sessionRef.once('value');
+        const sessionData = snapshot.val();
+
+        if (sessionData) {
+            const realPass = decryptData(sessionData.sessionPass);
+            // Allow login if: matches owner pass OR it was a valid shared cred login
+            if (passIn === realPass || sessionOwner) {
+                localStorage.setItem('currentSessionUsername', targetUser);
+                setupUIForActiveSession(targetUser, sessionData.expiry);
+                return;
+            } else {
+                alert('Login Failed: Incorrect passcode for this session.');
+            }
+        } else if (!sessionOwner) {
+            // 3. New Session Creation
+            const expiry = Date.now() + (2 * 60 * 60 * 1000);
+            const sharedU = gen6();
+            const sharedP = gen6();
+            
+            await sessionRef.set({
+                sessionPass: encryptData(passIn),
+                expiry: expiry,
+                sharedUser: sharedU,
+                sharedPass: sharedP,
+                inviteCount: 0
+            });
+            
+            // Map the random creds to the owner for easy lookup
+            await database.ref(`shared_creds/${userIn}`).set({
+                sharedUser: sharedU,
+                sharedPass: sharedP
+            });
+
+            localStorage.setItem('currentSessionUsername', userIn);
+            setupUIForActiveSession(userIn, expiry);
+        }
+    } catch (e) {
+        console.error(e);
+        alert('Connection error. Please try again.');
+    } finally {
+        loginBtn.disabled = false;
+        loginBtn.innerText = 'Login';
+    }
+}
+
+/* ============================================================
+   UI FUNCTIONS
+   ============================================================ */
+function showLogin() {
+    console.log('=== showLogin called ===');
+    
+    document.getElementById('login-section').style.display = 'block';
+    document.getElementById('user-controls').style.display = 'none';
+    document.getElementById('login-message').style.display = 'block';
+    document.getElementById('payment-status').style.display = 'none';
+    document.getElementById('access-message').style.display = 'none';
+    document.getElementById('session-timer-container').style.display = 'none';
+    
+    document.getElementById('contract-form').style.display = 'none';
+    document.getElementById('notarization-form').style.display = 'none';
+    
+    disableForms(true);
+    
+    console.log('✓ Login screen displayed, forms hidden');
+}
+
+async function handleLogin(username, passcode) {
+    // Example: Replace with your actual Firebase/Backend logic
+    console.log(`Attempting login for: ${username}`);
+    // Simulate an API call
+    return new Promise((resolve) => setTimeout(resolve, 1000));
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    const loginBtn = document.getElementById('login-btn');
+    if (loginBtn) {
+        loginBtn.addEventListener('click', async (event) => {
+            event.preventDefault(); // Stop form from refreshing the page
+            const username = document.getElementById('login-username').value.trim();
+            const passcode = document.getElementById('login-passcode').value.trim();
+
+            if (!username || !passcode) {
+                alert('Username and password are required.');
+                return;
+            }
+            await handleLogin(username, passcode);
+        });
+    }
+});
+
+async function copyAndEmailCredentials() {
+    const user = getUsername();
+    const snap = await database.ref(`sessions/${user}`).once('value');
+    const data = snap.val();
+    
+    if (!data) return;
+
+    const msg = `Session Login:\nUsername: ${data.sharedUser}\nPasscode: ${data.sharedPass}\nExpires in 2 hours.`;
+    
+    // Attempt to open Email Client
+    const mailto = `mailto:?subject=Real Estate Session Invite&body=${encodeURIComponent(msg)}`;
+    
+    try {
+        const win = window.open(mailto, '_blank');
+        if (!win || win.closed) throw new Error('Popup Blocked');
+    } catch (e) {
+        alert("Could not open email client automatically.\n\n" + msg);
+    }
+}
+
+function setupUIForActiveSession(username, expiry) {
+    document.getElementById('login-section').style.display = 'none';
+    document.getElementById('login-message').style.display = 'none';
+    document.getElementById('login-footer').style.display = 'none'; // Hide footer on form
+    document.getElementById('user-controls').style.display = 'block';
+    document.getElementById('contract-form').style.display = 'block';
+    document.getElementById('notarization-form').style.display = 'block';
+
+    // Display the shared random credentials
+    database.ref(`sessions/${username}`).once('value', (s) => {
+        const d = s.val();
+        document.getElementById('username-display').innerText = d.sharedUser;
+        document.getElementById('code-display').innerText = d.sharedPass;
+        document.getElementById('credentials-display').style.display = 'block';
+    });
+
+    startTimer(expiry);
+}
+
+function disableForms(disabled) {
+    const formElements = document.querySelectorAll(
+        '#contract-form input:not([readonly]), ' +
+        '#contract-form select, ' +
+        '#contract-form textarea, ' +
+        '#notarization-form input:not([readonly]), ' +
+        '#notarization-form select, ' +
+        '#notarization-form textarea'
+    );
+    
+    formElements.forEach(el => {
+        el.disabled = disabled;
+        if (disabled) {
+            el.style.backgroundColor = '#f5f5f5';
+            el.style.cursor = 'not-allowed';
+        } else {
+            el.style.backgroundColor = '';
+            el.style.cursor = '';
+        }
+    });
+    
+    document.querySelectorAll('.action-btn').forEach(el => {
+        el.disabled = disabled;
+    });
+    
+    document.querySelectorAll('.signature-canvas').forEach(el => {
+        el.style.pointerEvents = disabled ? 'none' : 'auto';
+        el.style.opacity = disabled ? '0.5' : '1';
+    });
+}
+
+/* ============================================================
+   TIMER FUNCTIONS
+   ============================================================ */
+function startTimer(isResuming = false) {
+    if (!accessUnlocked) return;
+    
+    stopTimer();
+    updateTimer();
+    countdownInterval = setInterval(updateTimer, 1000);
+    
+    const timerContainer = document.getElementById('session-timer-container');
+    if (timerContainer) {
+        timerContainer.style.display = 'block';
+    }
+}
+
+function stopTimer() {
+    if (countdownInterval) {
+        clearInterval(countdownInterval);
+        countdownInterval = null;
+    }
+    
+    const timerContainer = document.getElementById('session-timer-container');
+    if (timerContainer) {
+        timerContainer.style.display = 'none';
+    }
+}
+
+function updateTimer() {
+    const expiry = getSharedExpiry();
+    
+    if (!expiry) {
+        stopTimer();
+        return;
+    }
+    
+    const remaining = expiry - new Date().getTime();
+    
+    if (remaining <= 0) {
+        alert('Session expired. Please login again.');
+        clearSession();
+        return;
+    }
+    
+    const hours = Math.floor(remaining / (1000 * 60 * 60));
+    const minutes = Math.floor((remaining % (1000 * 60 * 60)) / (1000 * 60));
+    const seconds = Math.floor((remaining % (1000 * 60)) / 1000);
+    const display = String(hours).padStart(2, '0') + ':' + 
+                   String(minutes).padStart(2, '0') + ':' + 
+                   String(seconds).padStart(2, '0');
+    
+    const timerElement = document.getElementById('timer-display-inline');
+    if (timerElement) {
+        timerElement.textContent = display;
+        if (remaining < 30 * 60 * 1000) {
+            timerElement.style.color = '#ff6600';
+        } else {
+            timerElement.style.color = '#d32f2f';
+        }
+    }
+}
+
+/* ============================================================
+   SESSION MANAGEMENT
+   ============================================================ */
+function clearSession() {
+    console.log('=== clearSession - WIPING ALL DATA ===');
+    
+    const username = getUsername();
+    
+    if (username) {
+        database.ref('sessions/' + username).remove();
+    }
+    
+    clearSharedData();
+    stopTimer();
+    resetAllForms();
+    showLogin();
+    
+    console.log('✓ ALL DATA WIPED');
+}
+
+function endSession() {
+    const confirmMessage = 'Are you sure you want to end this session?\n\n' +
+                          '⚠️ WARNING:\n' +
+                          '- All unsaved form data will be PERMANENTLY DELETED\n' +
+                          '- All active users will be logged out\n' +
+                          '- This action CANNOT be undone';
+    
+    if (!confirm(confirmMessage)) {
+        return;
+    }
+    
+    clearSession();
+    alert('Session ended successfully. All data has been deleted.');
+}
+
+function resetAllForms() {
+    ['contract-form', 'notarization-form'].forEach(formId => {
+        const form = document.getElementById(formId);
+        if (form) {
+            form.querySelectorAll('input:not([readonly]), select, textarea').forEach(field => {
+                if (field.type === 'checkbox' || field.type === 'radio') {
+                    field.checked = false;
+                } else {
+                    field.value = '';
+                }
+            });
+        }
+    });
+    
+    if (typeof clearSignature === 'function') {
+        clearSignature('seller');
+        clearSignature('buyer');
+        clearSignature('notary');
+    }
+}
+
+/* ============================================================
+   SIGNATURE CANVAS SETUP
+   ============================================================ */
+const canvases = {
+    seller: document.getElementById('seller-signature-canvas'),
+    buyer: document.getElementById('buyer-signature-canvas'),
+    notary: document.getElementById('notary-signature-canvas')
+};
+const contexts = {};
+const isDrawing = {};
+
+function setupCanvas(key) {
+    const canvas = canvases[key];
+    if (!canvas) return;
+    
+    contexts[key] = canvas.getContext('2d');
+    isDrawing[key] = false;
+    canvas.width = canvas.offsetWidth;
+    canvas.height = canvas.offsetHeight;
+    
+    canvas.addEventListener('mousedown', (e) => {
+        if (document.getElementById(`draw-${key}`)?.checked) {
+            startDrawing(e, key);
+        }
+    });
+    
+    canvas.addEventListener('mousemove', (e) => {
+        if (document.getElementById(`draw-${key}`)?.checked) {
+            draw(e, key);
+        }
+    });
+    
+    canvas.addEventListener('mouseup', () => stopDrawing(key));
+    canvas.addEventListener('mouseout', () => stopDrawing(key));
+}
+
+function startDrawing(e, canvasKey) {
+    isDrawing[canvasKey] = true;
+    const rect = canvases[canvasKey].getBoundingClientRect();
+    contexts[canvasKey].beginPath();
+    contexts[canvasKey].moveTo(e.clientX - rect.left, e.clientY - rect.top);
+}
+
+function draw(e, canvasKey) {
+    if (!isDrawing[canvasKey]) return;
+    const rect = canvases[canvasKey].getBoundingClientRect();
+    contexts[canvasKey].lineTo(e.clientX - rect.left, e.clientY - rect.top);
+    contexts[canvasKey].strokeStyle = '#000';
+    contexts[canvasKey].lineWidth = 2;
+    contexts[canvasKey].stroke();
+}
+
+function stopDrawing(canvasKey) {
+    isDrawing[canvasKey] = false;
+}
+
+function clearSignature(canvasKey) {
+    const canvas = canvases[canvasKey];
+    if (!canvas || !contexts[canvasKey]) return;
+    
+    contexts[canvasKey].clearRect(0, 0, canvas.width, canvas.height);
+    
+    if (canvasKey === 'seller') {
+        document.getElementById('seller-status').textContent = 'Awaiting Seller';
+        document.getElementById('seller-status').className = 'status-indicator status-pending';
+    } else if (canvasKey === 'buyer') {
+        document.getElementById('buyer-status').textContent = 'Awaiting Buyer';
+        document.getElementById('buyer-status').className = 'status-indicator status-pending';
+    }
+}
+
+function applyTypedSignature(canvasKey) {
+    const name = document.getElementById(`type-name-${canvasKey}`)?.value.trim();
+    if (!name) {
+        alert('Please enter a name');
+        return;
+    }
+    
+    clearSignature(canvasKey);
+    const ctx = contexts[canvasKey];
+    const canvas = canvases[canvasKey];
+    
+    ctx.font = '40px "Great Vibes", cursive';
+    ctx.fillStyle = '#000';
+    const textWidth = ctx.measureText(name).width;
+    ctx.fillText(name, (canvas.width - textWidth) / 2, canvas.height / 2);
+    
+    if (canvasKey === 'seller') {
+        document.getElementById('seller-status').textContent = 'Seller Signed';
+        document.getElementById('seller-status').className = 'status-indicator status-signed';
+    } else if (canvasKey === 'buyer') {
+        document.getElementById('buyer-status').textContent = 'Buyer Signed';
+        document.getElementById('buyer-status').className = 'status-indicator status-signed';
+    }
+}
+
+/* ============================================================
+   FORM DATA MANAGEMENT
+   ============================================================ */
+function saveFormData() {
+    const formData = {};
+    document.querySelectorAll('#contract-form input, #contract-form select, #contract-form textarea, #notarization-form input, #notarization-form select, #notarization-form textarea').forEach(el => {
+        if (el.type === 'radio' || el.type === 'checkbox') {
+            if (el.checked) formData[el.id] = el.value;
+        } else {
+            formData[el.id] = el.value;
+        }
+    });
+    
+    Object.keys(canvases).forEach(key => {
+        if (canvases[key]) {
+            formData[key + '-signature'] = canvases[key].toDataURL('image/png');
+        }
+    });
+    
+    setSharedData('formData', JSON.stringify(formData));
+}
+
+function loadFormData() {
+    const savedData = getSharedData('formData');
+    if (!savedData) return;
+    
+    try {
+        const formData = JSON.parse(savedData);
+        Object.keys(formData).forEach(id => {
+            const el = document.getElementById(id);
+            if (el) {
+                if (el.type === 'radio' || el.type === 'checkbox') {
+                    if (el.value === formData[id]) el.checked = true;
+                } else {
+                    el.value = formData[id];
+                }
+            }
+        });
+    } catch (error) {
+        console.error('Error loading form data:', error);
+    }
+}
+
+/* ============================================================
+   ADDITIONAL FUNCTIONS (PayPal, Promo, etc.)
+   ============================================================ */
+function closePaywallModal() {
+    document.getElementById('paywall-modal').classList.remove('active');
+}
+
+function unlockAccess() {
+    accessUnlocked = true;
+    localStorage.setItem('formAccessUnlocked', 'true');
+    document.getElementById('paywall-modal').classList.remove('active');
+    document.getElementById('payment-status').style.display = 'block';
+    disableForms(false);
+    startTimer(true);
+}
+
+function applyPromoCode() {
+    const code = document.getElementById('promo-code-input').value.trim();
+    const msgElement = document.getElementById('promo-message');
+    
+    if (!code) {
+        msgElement.textContent = 'Please enter a code.';
+        return;
+    }
+    
+    // Simple validation
+    if (code.length >= 7 && code.includes('i')) {
+        msgElement.textContent = 'Code accepted!';
+        msgElement.className = 'promo-message promo-success';
+        setTimeout(unlockAccess, 1500);
+    } else {
+        msgElement.textContent = 'Invalid code.';
+        msgElement.className = 'promo-message promo-error';
+    }
+}
+
+function populateDropdowns() {
+    // Assignment days
+    const assignmentDays = document.getElementById('assignment-days');
+    for(let i = 1; i <= 30; i++) {
+        const option = document.createElement('option');
+        option.value = i;
+        option.textContent = `${i} day${i > 1 ? 's' : ''}`;
+        if (i === 14) option.selected = true;
+        assignmentDays.appendChild(option);
+    }
+    
+    // Funding days
+    const fundingDays = document.getElementById('funding-days');
+    for(let i = 1; i <= 30; i++) {
+        const option = document.createElement('option');
+        option.value = i;
+        option.textContent = `${i} day${i > 1 ? 's' : ''}`;
+        if (i === 14) option.selected = true;
+        fundingDays.appendChild(option);
+    }
+    
+    // Inspection hours
+    const inspectionHours = document.getElementById('inspection-hours');
+    for(let i = 1; i <= 24; i++) {
+        const option = document.createElement('option');
+        option.value = i;
+        option.textContent = `${i} hour${i > 1 ? 's' : ''}`;
+        if (i === 24) option.selected = true;
+        inspectionHours.appendChild(option);
+    }
+    
+    // Title days
+    const titleDays = document.getElementById('title-days');
+    for(let i = 1; i <= 30; i++) {
+        const option = document.createElement('option');
+        option.value = i;
+        option.textContent = `${i} day${i > 1 ? 's' : ''}`;
+        titleDays.appendChild(option);
+    }
+    
+    // Closing weeks
+    const closingWeeks = document.getElementById('closing-weeks');
+    for(let i = 1; i <= 4; i++) {
+        const option = document.createElement('option');
+        option.value = i;
+        option.textContent = `${i} week${i > 1 ? 's' : ''}`;
+        if (i === 2) option.selected = true;
+        closingWeeks.appendChild(option);
+    }
+    
+    // Notary day
+    const notaryDay = document.getElementById('notary-day');
+    for(let i = 1; i <= 31; i++) {
+        const option = document.createElement('option');
+        option.value = i;
+        option.textContent = i;
+        notaryDay.appendChild(option);
+    }
+    
+    // Notary year
+    const notaryYear = document.getElementById('notary-year');
+    const startYear = new Date().getFullYear();
+    for(let i = 0; i <= 5; i++) {
+        const option = document.createElement('option');
+        option.value = startYear + i;
+        option.textContent = startYear + i;
+        notaryYear.appendChild(option);
+    }
+}
+
+/* ============================================================
+   INITIALIZATION
+   ============================================================ */
+function initializeForm() {
+    console.log('=== initializeForm called ===');
+    
+    populateDropdowns();
+    
+    Object.keys(canvases).forEach(setupCanvas);
+    
+    if (isSessionActive()) {
+        console.log('Active session found');
+        showContent(true);
+        loadFormData();
+    } else {
+        console.log('No active session');
+        showLogin();
+    }
+    
+    // Setup PayPal
+    if (typeof paypal !== 'undefined') {
+        paypal.HostedButtons({
+            hostedButtonId: "FFCWAZ4UG74LJ",
+        }).render("#paypal-modal-container");
+    }
+}
+
+window.onload = initializeForm;
+
+console.log('✓ All functions loaded');
+document.addEventListener('DOMContentLoaded', () => {
+  const loginBtn = document.getElementById('login-btn');
+
+  if (!loginBtn) return;
+
+  loginBtn.addEventListener('click', async () => {
+    const username = document.getElementById('login-username').value.trim();
+    const passcode = document.getElementById('login-passcode').value.trim();
+
+    if (!username || !passcode) {
+      alert('Username and password are required.');
+      return;
+    }
+
+    try {
+      // Your existing login logic here
+      await handleLogin(username, passcode);
+    } catch (e) {
+      console.error(e);
+      alert('Login failed. Please try again.');
+    }
+  });
+});
+<footer id="login-footer" style="margin-top: 50px; padding: 20px; border-top: 1px solid #ccc; text-align: center; font-size: 12px; color: #666;">
+    <div id="footer-content">
+        <p>&copy; 2024 Real Estate Agreements. All Rights Reserved.</p>
+        <p><a href="#" onclick="alert('Privacy Policy: Data is temporary and deleted after session ends.')">Privacy Policy</a> | Contact: support@yourdomain.com</p>
+    </div>
+</footer>
+
+<script>
+// Logic to hide/show footer based on login state will be in Part 3
+</script>
+</script>
+
+</body>
+</html>

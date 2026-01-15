@@ -1,0 +1,13 @@
+[build]
+  publish = "public"
+  command = "echo 'No build step needed'"
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/?tx=*"
+  to = "/index.html"
+  status = 200
